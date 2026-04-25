@@ -16,7 +16,9 @@ class _DictateScreenState extends State<DictateScreen>
   final SpeechToText _speech = SpeechToText();
   bool _isListening = false;
   bool _speechAvailable = false;
+  bool _intentionalStop = false;
   String _transcribedText = '';
+  String _accumulatedText = '';
   String _statusText = 'Tap the mic to start';
   late AnimationController _pulseController;
   late AnimationController _waveController;
@@ -47,7 +49,13 @@ class _DictateScreenState extends State<DictateScreen>
         }),
         onStatus: (status) {
           if (status == 'done' || status == 'notListening') {
-            if (mounted) setState(() => _isListening = false);
+            if (_isListening && !_intentionalStop && mounted) {
+              // Auto-restart for continuous dictation
+              _accumulatedText = _transcribedText;
+              _startActiveListening();
+            } else {
+              if (mounted) setState(() => _isListening = false);
+            }
           }
         },
       );
@@ -62,34 +70,52 @@ class _DictateScreenState extends State<DictateScreen>
   Future<void> _toggleListening() async {
     if (!_speechAvailable) {
       await _initSpeech();
-      return;
+      if (!_speechAvailable) return;
     }
 
     if (_isListening) {
+      _intentionalStop = true;
       await _speech.stop();
-      setState(() => _isListening = false);
+      setState(() {
+        _isListening = false;
+        if (_transcribedText.isNotEmpty) {
+          _statusText = 'Tap mic to continue or save';
+        } else {
+          _statusText = 'Tap the mic to start';
+        }
+      });
     } else {
+      _intentionalStop = false;
       setState(() {
         _isListening = true;
-        _statusText = 'Listening...';
-        if (_transcribedText.isEmpty) _transcribedText = '';
+        _statusText = 'Listening continuously...';
+        _accumulatedText = _transcribedText;
       });
-
-      await _speech.listen(
-        onResult: (result) {
-          setState(() {
-            _transcribedText = result.recognizedWords;
-            if (result.finalResult && _transcribedText.isNotEmpty) {
-              _statusText = 'Tap mic to continue or save';
-            }
-          });
-        },
-        listenFor: const Duration(seconds: 60),
-        pauseFor: const Duration(seconds: 4),
-        partialResults: true,
-        cancelOnError: false,
-      );
+      _startActiveListening();
     }
+  }
+
+  Future<void> _startActiveListening() async {
+    if (!mounted) return;
+    await _speech.listen(
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          final newText = result.recognizedWords;
+          if (_accumulatedText.isNotEmpty && newText.isNotEmpty) {
+            _transcribedText = '$_accumulatedText $newText';
+          } else if (newText.isNotEmpty) {
+            _transcribedText = newText;
+          } else {
+            _transcribedText = _accumulatedText;
+          }
+        });
+      },
+      listenFor: const Duration(hours: 1),
+      pauseFor: const Duration(minutes: 10),
+      partialResults: true,
+      cancelOnError: false,
+    );
   }
 
   void _saveIdea() {
@@ -100,6 +126,8 @@ class _DictateScreenState extends State<DictateScreen>
   void _clear() {
     setState(() {
       _transcribedText = '';
+      _accumulatedText = '';
+      _intentionalStop = true;
       _statusText = 'Tap the mic to start';
     });
   }
@@ -302,19 +330,39 @@ class _DictateScreenState extends State<DictateScreen>
 
             const SizedBox(height: 20),
 
-            // Clear button
+            // Clear and Continue buttons
             if (_transcribedText.isNotEmpty && !_isListening)
-              TextButton.icon(
-                onPressed: _clear,
-                icon: const Icon(Icons.refresh_rounded,
-                    size: 16, color: Color(0xFF8B949E)),
-                label: Text(
-                  'Clear & Retry',
-                  style: GoogleFonts.dmSans(
-                    color: const Color(0xFF8B949E),
-                    fontSize: 13,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: _clear,
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        size: 18, color: Color(0xFFF85149)),
+                    label: Text(
+                      'Clear',
+                      style: GoogleFonts.dmSans(
+                        color: const Color(0xFFF85149),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 24),
+                  TextButton.icon(
+                    onPressed: _toggleListening,
+                    icon: const Icon(Icons.mic_none_rounded,
+                        size: 18, color: Color(0xFF2ECC71)),
+                    label: Text(
+                      'Continue Dictating',
+                      style: GoogleFonts.dmSans(
+                        color: const Color(0xFF2ECC71),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
             const Spacer(flex: 1),
