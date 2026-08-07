@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../models/idea.dart';
+import '../theme/app_theme.dart';
 
 class IdeaCard extends StatelessWidget {
   final Idea idea;
@@ -20,6 +20,7 @@ class IdeaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
     final isCompleted = idea.isCompleted;
 
     return Animate(
@@ -39,24 +40,30 @@ class IdeaCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: isCompleted
-              ? const Color(0xFF1A3329)
-              : const Color(0xFF161B22),
+              ? (isDark ? AppColors.darkSurface : AppColors.ivory)
+              : AppTheme.surface(context),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isCompleted
-                ? const Color(0xFF2ECC71).withOpacity(0.35)
-                : const Color(0xFF30363D),
+                ? AppColors.terracotta.withValues(alpha: 0.35)
+                : AppTheme.border(context),
             width: 1.2,
           ),
           boxShadow: isCompleted
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2ECC71).withOpacity(0.08),
+                    color: AppColors.terracotta.withValues(alpha: 0.08),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
                 ]
-              : [],
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 12,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Dismissible(
           key: Key(idea.id),
@@ -65,11 +72,11 @@ class IdeaCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
             decoration: BoxDecoration(
-              color: const Color(0xFF3D1515),
+              color: AppColors.errorCrimson.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(Icons.delete_outline_rounded,
-                color: Color(0xFFE57373), size: 24),
+                color: AppColors.errorCrimson, size: 24),
           ),
           onDismissed: (_) => onDelete(),
           child: Padding(
@@ -85,16 +92,16 @@ class IdeaCard extends StatelessWidget {
                     children: [
                       AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 300),
-                        style: GoogleFonts.dmSans(
-                          fontSize: 15,
-                          height: 1.5,
+                        style: AppTheme.headline(context).copyWith(
+                          fontSize: 20,
+                          height: 1.3,
                           color: isCompleted
-                              ? const Color(0xFF6EE4A0)
-                              : const Color(0xFFE6EDF3),
+                              ? AppTheme.textSecondary(context)
+                              : AppTheme.textPrimary(context),
                           decoration: isCompleted
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
-                          decorationColor: const Color(0xFF6EE4A0),
+                          decorationColor: AppTheme.textSecondary(context),
                         ),
                         child: Text(idea.text),
                       ),
@@ -104,18 +111,14 @@ class IdeaCard extends StatelessWidget {
                           Icon(
                             Icons.access_time_rounded,
                             size: 12,
-                            color: isCompleted
-                                ? const Color(0xFF4CAF50).withOpacity(0.6)
-                                : const Color(0xFF8B949E),
+                            color: AppTheme.textTertiary(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             DateFormat('MMM d · h:mm a').format(idea.createdAt),
-                            style: GoogleFonts.dmMono(
-                              fontSize: 11,
-                              color: isCompleted
-                                  ? const Color(0xFF4CAF50).withOpacity(0.6)
-                                  : const Color(0xFF8B949E),
+                            style: AppTheme.sans(context).copyWith(
+                              fontSize: 12,
+                              color: AppTheme.textTertiary(context),
                             ),
                           ),
                           if (isCompleted) ...[
@@ -125,15 +128,15 @@ class IdeaCard extends StatelessWidget {
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color:
-                                    const Color(0xFF2ECC71).withOpacity(0.15),
+                                    AppColors.terracotta.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 'Done',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF6EE4A0),
+                                style: AppTheme.sans(context).copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.terracotta,
                                 ),
                               ),
                             ),
@@ -171,18 +174,18 @@ class _CheckCircle extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isCompleted
-              ? const Color(0xFF2ECC71)
+              ? AppColors.terracotta
               : Colors.transparent,
           border: Border.all(
             color: isCompleted
-                ? const Color(0xFF2ECC71)
-                : const Color(0xFF484F58),
+                ? AppColors.terracotta
+                : AppTheme.textTertiary(context),
             width: 1.8,
           ),
         ),
         child: isCompleted
             ? const Icon(Icons.check_rounded,
-                size: 15, color: Color(0xFF0D1117))
+                size: 16, color: AppColors.ivory)
             : null,
       ),
     );

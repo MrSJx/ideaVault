@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../models/idea.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/idea_card.dart';
 import 'dictate_screen.dart';
 
@@ -104,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final filtered = _filteredIdeas;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1117),
+      backgroundColor: AppTheme.background(context),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,42 +118,50 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Container(
-                        width: 36,
-                        height: 36,
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2ECC71).withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(10),
+                          color: AppColors.terracotta.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.lightbulb_rounded,
-                          color: Color(0xFF2ECC71),
-                          size: 20,
+                          color: AppColors.terracotta,
+                          size: 22,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Text(
                         'IdeaVault',
-                        style: GoogleFonts.dmSans(
-                          color: const Color(0xFFE6EDF3),
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                        style: AppTheme.headline(context).copyWith(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const Spacer(),
+                      IconButton(
+                        icon: Icon(
+                          AppTheme.isDark(context) ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                          color: AppTheme.textSecondary(context),
+                        ),
+                        onPressed: AppTheme.toggleTheme,
+                      ),
+                      const SizedBox(width: 8),
                       if (_ideas.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF161B22),
+                            color: AppTheme.surface(context),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFF30363D)),
+                            border: Border.all(color: AppTheme.border(context)),
                           ),
                           child: Text(
                             '${_ideas.length} idea${_ideas.length == 1 ? '' : 's'}',
-                            style: GoogleFonts.dmMono(
-                              color: const Color(0xFF8B949E),
+                            style: AppTheme.sans(context).copyWith(
+                              color: AppTheme.textSecondary(context),
                               fontSize: 12,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -162,9 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Your voice, your ideas.',
-                    style: GoogleFonts.dmSans(
-                      color: const Color(0xFF484F58),
-                      fontSize: 14,
+                    style: AppTheme.body(context).copyWith(
+                      color: AppTheme.textSecondary(context),
+                      fontSize: 16,
                     ),
                   ),
                 ],
@@ -239,25 +247,28 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
               child: SizedBox(
                 width: double.infinity,
-                height: 58,
+                height: 52,
                 child: ElevatedButton.icon(
                   onPressed: _openDictate,
                   icon: const Icon(Icons.mic_rounded,
-                      color: Color(0xFF0D1117), size: 22),
+                      color: AppColors.ivory, size: 20),
                   label: Text(
                     'Dictate Idea',
-                    style: GoogleFonts.dmSans(
-                      color: const Color(0xFF0D1117),
-                      fontWeight: FontWeight.w700,
+                    style: AppTheme.sans(context).copyWith(
+                      color: AppColors.ivory,
+                      fontWeight: FontWeight.w500,
                       fontSize: 16,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2ECC71),
+                    backgroundColor: AppColors.terracotta,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 0,
+                    shadowColor: Colors.transparent,
+                  ).copyWith(
+                    overlayColor: WidgetStateProperty.all(Colors.black12),
                   ),
                 ),
               ),
@@ -286,6 +297,11 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = AppTheme.isDark(context);
+    final accentColor = isDark ? AppColors.coralAccent : AppColors.terracotta;
+    final secondaryBg = isDark ? AppColors.darkSurface : AppColors.warmSand;
+    final secondaryBorder = isDark ? AppColors.darkWarm : AppColors.borderWarm;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -294,15 +310,15 @@ class _FilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? (isGreen
-                  ? const Color(0xFF2ECC71).withOpacity(0.15)
-                  : const Color(0xFF21262D))
+                  ? accentColor.withValues(alpha: 0.15)
+                  : secondaryBg)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected
                 ? (isGreen
-                    ? const Color(0xFF2ECC71).withOpacity(0.4)
-                    : const Color(0xFF30363D))
+                    ? accentColor.withValues(alpha: 0.4)
+                    : secondaryBorder)
                 : Colors.transparent,
           ),
         ),
@@ -311,15 +327,14 @@ class _FilterChip extends StatelessWidget {
           children: [
             Text(
               label,
-              style: GoogleFonts.dmSans(
+              style: AppTheme.sans(context).copyWith(
                 color: selected
                     ? (isGreen
-                        ? const Color(0xFF6EE4A0)
-                        : const Color(0xFFE6EDF3))
-                    : const Color(0xFF484F58),
+                        ? accentColor
+                        : AppTheme.textPrimary(context))
+                    : AppTheme.textSecondary(context),
                 fontSize: 13,
-                fontWeight:
-                    selected ? FontWeight.w600 : FontWeight.w400,
+                fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
             const SizedBox(width: 5),
@@ -328,19 +343,19 @@ class _FilterChip extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected
                     ? (isGreen
-                        ? const Color(0xFF2ECC71).withOpacity(0.2)
-                        : const Color(0xFF30363D))
-                    : const Color(0xFF161B22),
+                        ? accentColor.withValues(alpha: 0.2)
+                        : (isDark ? AppColors.anthropicNearBlack : AppColors.pureWhite))
+                    : AppTheme.surface(context),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '$count',
-                style: GoogleFonts.dmMono(
+                style: AppTheme.sans(context).copyWith(
                   color: selected
                       ? (isGreen
-                          ? const Color(0xFF6EE4A0)
-                          : const Color(0xFFE6EDF3))
-                      : const Color(0xFF484F58),
+                          ? accentColor
+                          : AppTheme.textPrimary(context))
+                      : AppTheme.textTertiary(context),
                   fontSize: 11,
                 ),
               ),
@@ -370,25 +385,24 @@ class _EmptyState extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF161B22),
+              color: AppTheme.surface(context),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF21262D)),
+              border: Border.all(color: AppTheme.border(context)),
             ),
             child: Icon(
               isFiltered
                   ? Icons.filter_list_rounded
                   : Icons.lightbulb_outline_rounded,
-              color: const Color(0xFF30363D),
+              color: AppTheme.textTertiary(context),
               size: 36,
             ),
           ),
           const SizedBox(height: 20),
           Text(
             isFiltered ? 'Nothing here yet' : 'No ideas yet',
-            style: GoogleFonts.dmSans(
-              color: const Color(0xFF8B949E),
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+            style: AppTheme.headline(context).copyWith(
+              color: AppTheme.textPrimary(context),
+              fontSize: 24,
             ),
           ),
           const SizedBox(height: 8),
@@ -396,9 +410,9 @@ class _EmptyState extends StatelessWidget {
             isFiltered
                 ? 'Ideas in this category will appear here'
                 : 'Tap Dictate to capture your first idea',
-            style: GoogleFonts.dmSans(
-              color: const Color(0xFF484F58),
-              fontSize: 14,
+            style: AppTheme.body(context).copyWith(
+              color: AppTheme.textSecondary(context),
+              fontSize: 16,
             ),
             textAlign: TextAlign.center,
           ),

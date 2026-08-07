@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../theme/app_theme.dart';
 
 class DictateScreen extends StatefulWidget {
   const DictateScreen({super.key});
@@ -113,8 +113,11 @@ class _DictateScreenState extends State<DictateScreen>
       },
       listenFor: const Duration(hours: 1),
       pauseFor: const Duration(minutes: 10),
-      partialResults: true,
-      cancelOnError: false,
+      listenOptions: SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: false,
+        listenMode: ListenMode.dictation,
+      ),
     );
   }
 
@@ -143,20 +146,18 @@ class _DictateScreenState extends State<DictateScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1117),
+      backgroundColor: AppTheme.background(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: Color(0xFF8B949E)),
+          icon: Icon(Icons.close_rounded, color: AppTheme.textSecondary(context)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'New Idea',
-          style: GoogleFonts.dmSans(
-            color: const Color(0xFFE6EDF3),
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+          style: AppTheme.headline(context).copyWith(
+            fontSize: 20,
           ),
         ),
         centerTitle: true,
@@ -166,8 +167,8 @@ class _DictateScreenState extends State<DictateScreen>
               onPressed: _saveIdea,
               child: Text(
                 'Save',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF2ECC71),
+                style: AppTheme.sans(context).copyWith(
+                  color: AppColors.terracotta,
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
@@ -188,12 +189,12 @@ class _DictateScreenState extends State<DictateScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF161B22),
+                  color: AppTheme.surface(context),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: _isListening
-                        ? const Color(0xFF2ECC71).withOpacity(0.3)
-                        : const Color(0xFF30363D),
+                        ? AppColors.terracotta.withValues(alpha: 0.3)
+                        : AppTheme.borderStrong(context),
                     width: 1.2,
                   ),
                 ),
@@ -205,14 +206,14 @@ class _DictateScreenState extends State<DictateScreen>
                             Icon(
                               Icons.record_voice_over_rounded,
                               size: 40,
-                              color: const Color(0xFF30363D),
+                              color: AppTheme.textTertiary(context),
                             ),
                             const SizedBox(height: 12),
                             Text(
                               'Your idea will appear here...',
-                              style: GoogleFonts.dmSans(
-                                color: const Color(0xFF484F58),
-                                fontSize: 15,
+                              style: AppTheme.body(context).copyWith(
+                                color: AppTheme.textSecondary(context),
+                                fontSize: 16,
                               ),
                             ),
                           ],
@@ -224,10 +225,9 @@ class _DictateScreenState extends State<DictateScreen>
                           children: [
                             Text(
                               _transcribedText,
-                              style: GoogleFonts.dmSans(
-                                color: const Color(0xFFE6EDF3),
-                                fontSize: 18,
-                                height: 1.6,
+                              style: AppTheme.headline(context).copyWith(
+                                fontSize: 24,
+                                height: 1.5,
                               ),
                             ),
                             if (_isListening) ...[
@@ -245,10 +245,10 @@ class _DictateScreenState extends State<DictateScreen>
             // Status text
             Text(
               _statusText,
-              style: GoogleFonts.dmMono(
+              style: AppTheme.mono(context).copyWith(
                 color: _isListening
-                    ? const Color(0xFF2ECC71)
-                    : const Color(0xFF8B949E),
+                    ? AppColors.terracotta
+                    : AppTheme.textSecondary(context),
                 fontSize: 12,
               ),
             )
@@ -269,8 +269,8 @@ class _DictateScreenState extends State<DictateScreen>
                       height: 100 + (_pulseController.value * 30),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF2ECC71)
-                            .withOpacity(0.08 * (1 - _pulseController.value)),
+                        color: AppColors.terracotta
+                            .withValues(alpha: 0.08 * (1 - _pulseController.value)),
                       ),
                     ),
                   ),
@@ -281,8 +281,8 @@ class _DictateScreenState extends State<DictateScreen>
                       height: 90 + (_waveController.value * 20),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF2ECC71)
-                            .withOpacity(0.12 * (1 - _waveController.value)),
+                        color: AppColors.terracotta
+                            .withValues(alpha: 0.12 * (1 - _waveController.value)),
                       ),
                     ),
                   ),
@@ -297,19 +297,18 @@ class _DictateScreenState extends State<DictateScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _isListening
-                          ? const Color(0xFF2ECC71)
-                          : const Color(0xFF21262D),
+                          ? AppColors.terracotta
+                          : AppTheme.surface(context),
                       border: Border.all(
                         color: _isListening
-                            ? const Color(0xFF2ECC71)
-                            : const Color(0xFF30363D),
+                            ? AppColors.terracotta
+                            : AppTheme.border(context),
                         width: 1.5,
                       ),
                       boxShadow: _isListening
                           ? [
                               BoxShadow(
-                                color:
-                                    const Color(0xFF2ECC71).withOpacity(0.35),
+                                color: AppColors.terracotta.withValues(alpha: 0.35),
                                 blurRadius: 24,
                                 spreadRadius: 2,
                               )
@@ -319,8 +318,8 @@ class _DictateScreenState extends State<DictateScreen>
                     child: Icon(
                       _isListening ? Icons.stop_rounded : Icons.mic_rounded,
                       color: _isListening
-                          ? const Color(0xFF0D1117)
-                          : const Color(0xFFE6EDF3),
+                          ? AppColors.ivory
+                          : AppTheme.textPrimary(context),
                       size: 34,
                     ),
                   ),
@@ -338,11 +337,11 @@ class _DictateScreenState extends State<DictateScreen>
                   TextButton.icon(
                     onPressed: _clear,
                     icon: const Icon(Icons.delete_outline_rounded,
-                        size: 18, color: Color(0xFFF85149)),
+                        size: 18, color: AppColors.errorCrimson),
                     label: Text(
                       'Clear',
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFFF85149),
+                      style: AppTheme.sans(context).copyWith(
+                        color: AppColors.errorCrimson,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -352,11 +351,11 @@ class _DictateScreenState extends State<DictateScreen>
                   TextButton.icon(
                     onPressed: _toggleListening,
                     icon: const Icon(Icons.mic_none_rounded,
-                        size: 18, color: Color(0xFF2ECC71)),
+                        size: 18, color: AppColors.terracotta),
                     label: Text(
                       'Continue Dictating',
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFF2ECC71),
+                      style: AppTheme.sans(context).copyWith(
+                        color: AppColors.terracotta,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -377,17 +376,17 @@ class _DictateScreenState extends State<DictateScreen>
                   child: ElevatedButton.icon(
                     onPressed: _saveIdea,
                     icon: const Icon(Icons.check_rounded,
-                        color: Color(0xFF0D1117)),
+                        color: AppColors.ivory),
                     label: Text(
                       'Save Idea',
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFF0D1117),
-                        fontWeight: FontWeight.w700,
+                      style: AppTheme.sans(context).copyWith(
+                        color: AppColors.ivory,
+                        fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2ECC71),
+                      backgroundColor: AppColors.terracotta,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -435,9 +434,9 @@ class _BlinkingCursorState extends State<_BlinkingCursor>
       opacity: _controller,
       child: Container(
         width: 2,
-        height: 20,
+        height: 24,
         decoration: BoxDecoration(
-          color: const Color(0xFF2ECC71),
+          color: AppColors.terracotta,
           borderRadius: BorderRadius.circular(1),
         ),
       ),

@@ -1,39 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF0D1117),
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
   runApp(const IdeaVaultApp());
 }
 
-class IdeaVaultApp extends StatelessWidget {
+class IdeaVaultApp extends StatefulWidget {
   const IdeaVaultApp({super.key});
 
   @override
+  State<IdeaVaultApp> createState() => _IdeaVaultAppState();
+}
+
+class _IdeaVaultAppState extends State<IdeaVaultApp> {
+  @override
+  void initState() {
+    super.initState();
+    AppTheme.themeNotifier.addListener(_onThemeChanged);
+  }
+
+  @override
+  void dispose() {
+    AppTheme.themeNotifier.removeListener(_onThemeChanged);
+    super.dispose();
+  }
+
+  void _onThemeChanged() {
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.themeNotifier.value == ThemeMode.dark;
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: isDark ? AppColors.deepDark : AppColors.parchment,
+        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      ),
+    );
+
     return MaterialApp(
       title: 'IdeaVault',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF2ECC71),
-          surface: Color(0xFF161B22),
-          background: Color(0xFF0D1117),
-        ),
-        scaffoldBackgroundColor: const Color(0xFF0D1117),
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: Colors.transparent,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: AppTheme.themeNotifier.value,
       home: const HomeScreen(),
     );
   }
